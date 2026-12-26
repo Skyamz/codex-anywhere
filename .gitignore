@@ -11,3 +11,8 @@
 /work/*.log
 /work/*.err
 /work/mobile-lan.png
+
+/docs/
+/release/
+/releases/
+/work/
