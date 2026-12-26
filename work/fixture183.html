@@ -1,0 +1,66 @@
+<!doctype html><meta charset=utf-8><title>Anywhere-Test-UIA-183</title>
+<style>body{font:18px sans-serif}button,.ProseMirror{padding:8px;margin:6px}.ProseMirror{display:block;min-height:60px;border:1px solid #eee}</style>
+<nav class="sidebar-foreground" aria-label="聊天历史记录" style="position:absolute;top:500px">
+<button class="sidebar-item data-[app-action-sidebar-thread-selected=true]:bg" onclick="document.title=this.textContent">Anywhere-Test-UIA-183</button>
+<button class="sidebar-item data-[app-action-sidebar-thread-selected=true]:bg" onclick="document.title=this.textContent">另一个会话</button>
+<button class="sidebar-item row-project" onclick="document.title='wrong'">项目</button>
+</nav>
+<button id=trace></button><div id=photos></div>
+<div role=textbox contenteditable=true class=ProseMirror aria-label="和 Codex 一起工作"><p><br></p></div>
+<button id=add aria-expanded=false aria-haspopup=menu>添加文件等内容</button>
+<button id=model class="button-composer" aria-expanded=false aria-haspopup=menu>GPT-Test A</button>
+<button id=submit disabled>发送</button>
+<div id=popup></div><div id=count>0</div>
+<script>
+let seq=0,ver=0,field=document.querySelector('.ProseMirror'),active='GPT-Test A';
+function closeMenu(){
+ popup.replaceChildren();
+ model.setAttribute('aria-expanded','false'); add.setAttribute('aria-expanded','false');
+}
+function menu(btn,fn){
+ const expanded=btn.getAttribute('aria-expanded')=='true';closeMenu();
+ if(expanded)return;
+ btn.setAttribute('aria-expanded','true');
+ setTimeout(()=>{if(btn.getAttribute('aria-expanded')=='true')fn()},650);
+}
+model.onclick=()=>menu(model,()=>{
+ popup.innerHTML='<div role="menu" aria-label="'+active+'"><input type=range min=0 max=3 step=1 value=1 aria-label="推理强度"><button role=menuitem class=ViewToggle>选择模型</button></div>';
+ popup.querySelector('button').onclick=()=>setTimeout(()=>{
+ popup.innerHTML='<div role="menu" aria-label="'+active+'">'+['GPT-Test A','GPT-Test B'].map(n=>'<button role=radio aria-checked="'+(active===n)+'">'+n+'</button>').join('')+'</div>';
+ for(const b of popup.querySelectorAll('button'))b.onclick=()=>{active=b.textContent;model.textContent=active;closeMenu()};
+ },310);
+});
+add.onclick=()=>menu(add,()=>{
+ popup.innerHTML='<button class=menu-item>文件和文件夹 Ctrl+U</button>';
+ popup.firstChild.onclick=()=>{closeMenu();window.chrome.webview.postMessage('fixture')};
+});
+function attached(){photos.innerHTML='<button>移除“fixture.png”</button>';update()}
+function attachedPair(){
+ attached();
+ setTimeout(()=>{photos.insertAdjacentHTML('beforeend','<button>移除“截图 2.png”</button>');update()},1150);
+}
+function update(){
+ const n=++ver;
+ document.querySelector('#submit').disabled=true;
+ setTimeout(()=>{
+ if(n!==ver)return;
+ const b=document.createElement('button');
+ b.id='submit';b.textContent='发送';b.disabled=!field.innerText&&!photos.childElementCount;
+ b.onclick=()=>{
+   b.disabled=true;field.innerText='';photos.replaceChildren();
+   count.textContent=String(++seq);
+   b.textContent='停止';
+   setTimeout(()=>{b.textContent='发送'},550);
+ };
+ document.querySelector('#submit').replaceWith(b);
+ },1050);
+}
+let ev=0,mu=0;
+field.oninput=()=>{ev++;update()};
+new MutationObserver(()=>{mu++;
+if(field.innerText==='race'){field.innerText='desktop edit';return}
+if(mu===1){field.replaceChildren();return}
+if(field.innerText==='第二次' && !window.lost){window.lost=true;return}
+update()}).observe(field,{characterData:true,childList:true,subtree:true});
+setInterval(()=>{document.getElementById('trace').textContent='input='+ev+' mutations='+mu+' length='+field.innerText.length},400);
+</script>

@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running unittests src\main.rs (target\release\build\codex-anywhere-client/29665a1e0c1b0da6\out\codex_anywhere_client-29665a1e0c1b0da6.exe)
+
+running 1 test
+Queue accepted once
+Queue delivered once after stop; reply and empty queue confirmed
+test client::linux_e2e::live_linux_queue ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 21.49s
+

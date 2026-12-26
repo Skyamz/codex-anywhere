@@ -1,0 +1,13 @@
+**/target/
+**/build/
+**/.gradle/
+**/.idea/
+**/local.properties
+*.jks
+*.keystore
+/work/*/
+/work/stop-*
+/work/*.raw
+/work/*.log
+/work/*.err
+/work/mobile-lan.png
